@@ -1,0 +1,20 @@
+package main
+
+import (
+	"log"
+	"net/http"
+)
+
+func main() {
+	api := NewAPI(NewStore())
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /todos", api.createTodo)
+	mux.HandleFunc("GET /todos", api.listTodos)
+	mux.HandleFunc("GET /todos/{id}", api.getTodo)
+	mux.HandleFunc("PUT /todos/{id}", api.updateTodo)
+	mux.HandleFunc("DELETE /todos/{id}", api.deleteTodo)
+
+	log.Println("listening on :8080")
+	log.Fatal(http.ListenAndServe(":8080", mux))
+}
