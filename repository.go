@@ -7,7 +7,6 @@ import (
 
 var ErrorNotFound = errors.New("todo not found")
 
-// Store keeps the todos in memory. It knows nothing about HTTP or JSON.
 type Store struct {
 	mu     sync.Mutex
 	todos  map[int]Todo
@@ -21,14 +20,13 @@ func NewStore() *Store {
 	}
 }
 
-// Todo Store::Create(t Todo) Todo {
-// 	s.mu.Lock()
-// 	defer s.mu.Unlock()
-// 	t.ID = s.nextID
-// 	s.nextID++
-// 	s.todos[t.ID] = t
-// 	return t
-// }
+type TodoRepository interface {
+	Create(t Todo) Todo
+	Get(id int) (Todo, error)
+	Update(id int, t Todo) (Todo, error)
+	Delete(id int) error
+	List() []Todo
+}
 
 func (s *Store) Create(t Todo) Todo {
 	s.mu.Lock()
@@ -81,3 +79,12 @@ func (s *Store) List() []Todo {
 	}
 	return todos
 }
+
+// Todo Store::Create(t Todo) Todo {
+// 	s.mu.Lock()
+// 	defer s.mu.Unlock()
+// 	t.ID = s.nextID
+// 	s.nextID++
+// 	s.todos[t.ID] = t
+// 	return t
+// }

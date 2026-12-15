@@ -6,7 +6,9 @@ import (
 )
 
 func main() {
-	api := NewAPI(NewStore())
+	store := NewStore()
+	svc := NewTodoService(store)
+	api := NewAPI(svc)
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /todos", api.createTodo)
