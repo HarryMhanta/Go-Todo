@@ -1,12 +1,13 @@
 package main
 
 import (
+	"api/repository"
 	"log"
 	"net/http"
 )
 
 func main() {
-	store := NewStore()
+	store := repository.NewStore()
 	svc := NewTodoService(store)
 	api := NewAPI(svc)
 

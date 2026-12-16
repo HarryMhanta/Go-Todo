@@ -1,11 +1,14 @@
 package main
 
 import (
+	"api/model"
 	"encoding/json"
 	"errors"
 	"net/http"
 	"strconv"
 )
+
+var ErrorNotFound = errors.New("todo not found")
 
 // write JSON response
 func writeJSON(w http.ResponseWriter, status int, v any) error {
@@ -55,7 +58,7 @@ func writeServiceError(w http.ResponseWriter, err error) {
 }
 
 func (a *API) createTodo(w http.ResponseWriter, r *http.Request) {
-	var in Todo
+	var in model.Todo
 	if err := readJSON(r, &in); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid JSON")
 		return
@@ -92,7 +95,7 @@ func (a *API) updateTodo(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid id")
 		return
 	}
-	var in Todo
+	var in model.Todo
 	if err := readJSON(r, &in); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid JSON")
 		return

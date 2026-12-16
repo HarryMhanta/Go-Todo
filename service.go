@@ -1,6 +1,10 @@
 package main
 
-import "errors"
+import (
+	"errors"
+	"api/repository"
+	"api/model"
+)
 
 var (
 	ErrorTitleRequired = errors.New("title is required")
@@ -8,36 +12,36 @@ var (
 )
 
 type TodoService struct {
-	repo TodoRepository // an interface, so any storage can be plugged in
+	repo repository.TodoRepository // an interface, so any storage can be plugged in
 }
 
-func NewTodoService(repo TodoRepository) *TodoService {
+func NewTodoService(repo repository.TodoRepository) *TodoService {
 	return &TodoService{repo: repo}
 }
 
-func (s *TodoService) Create(t Todo) (Todo, error) {
+func (s *TodoService) Create(t model.Todo) (model.Todo, error) {
 	if t.Title == "" {
-		return Todo{}, ErrorTitleRequired
+		return model.Todo{}, ErrorTitleRequired
 	}
 	if t.Progress == "" {
-		t.Progress = StatusTodo // default must come BEFORE validation
+		t.Progress = model.StatusTodo // default must come BEFORE validation
 	}
 	if !t.Progress.IsValidStatus() {
-		return Todo{}, ErrorInvalidStatus
+		return model.Todo{}, ErrorInvalidStatus
 	}
 	return s.repo.Create(t), nil
 }
 
-func (s *TodoService) Get(id int) (Todo, error) {
+func (s *TodoService) Get(id int) (model.Todo, error) {
 	return s.repo.Get(id)
 }
 
-func (s *TodoService) Update(id int, t Todo) (Todo, error) {
+func (s *TodoService) Update(id int, t model.Todo) (model.Todo, error) {
 	if t.Title == "" {
-		return Todo{}, ErrorTitleRequired
+		return model.Todo{}, ErrorTitleRequired
 	}
 	if !t.Progress.IsValidStatus() { // PUT replaces the whole todo, so progress is required
-		return Todo{}, ErrorInvalidStatus
+		return model.Todo{}, ErrorInvalidStatus
 	}
 	return s.repo.Update(id, t)
 }
@@ -46,6 +50,6 @@ func (s *TodoService) Delete(id int) error {
 	return s.repo.Delete(id)
 }
 
-func (s *TodoService) List() []Todo {
+func (s *TodoService) List() []model.Todo {
 	return s.repo.List()
 }
